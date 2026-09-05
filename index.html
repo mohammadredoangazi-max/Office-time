@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>টাইম লগ — ওভারটাইম ও হাজিরা খাতা</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --ink: #1B2430;
+  --ink-soft: #4A5568;
+  --paper: #F3F4F0;
+  --paper-raised: #FFFFFF;
+  --line: #D8DAD2;
+  --line-strong: #B9BCB2;
+
+  --steel: #3E5C76;
+  --steel-deep: #2A4054;
+  --amber: #C7821A;
+  --amber-soft: #F3E3C6;
+  --sage: #3D6E5C;
+  --sage-soft: #DCEBE4;
+  --clay: #A5482E;
+  --clay-soft: #F1DCD4;
+
+  --radius-sm: 3px;
+  --font-bn: 'Hind Siliguri', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-bn);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 20px 60px;
+}
+
+/* ---------- TOPBAR ---------- */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 0 20px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+
+.brand-mark {
+  font-size: 28px;
+  color: var(--amber);
+  line-height: 1;
+}
+
+.brand-text h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.brand-text p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-size: 18px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.nav-btn:hover { background: var(--steel); border-color: var(--steel); color: #fff; }
+
+.month-display {
+  min-width: 150px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.3px;
+  padding: 6px 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper-raised);
+}
+
+.today-btn {
+  border: none;
+  background: none;
+  color: var(--steel-deep);
+  font-family: var(--font-bn);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+.today-btn:hover { color: var(--amber); }
+
+/* ---------- SUMMARY STRIP ---------- */
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border: 1px solid var(--line-strong);
+  background: var(--paper-raised);
+  margin-top: 22px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 8px;
+  border-left: 1px solid var(--line);
+  border-bottom: 3px solid transparent;
+}
+.stat-card:first-child { border-left: none; }
+
+.stat-office  { border-bottom-color: var(--sage); }
+.stat-holiday { border-bottom-color: var(--ink-soft); }
+.stat-leave   { border-bottom-color: var(--clay); }
+.stat-ot-days { border-bottom-color: var(--amber); }
+.stat-ot-hours{ border-bottom-color: var(--steel); }
+
+.stat-num {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* ---------- LOG SECTION ---------- */
+.log-section { margin-top: 34px; }
+
+.log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.log-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.pdf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--steel-deep);
+  color: #fff;
+  border: none;
+  padding: 10px 16px;
+  font-family: var(--font-bn);
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.pdf-btn:hover { background: var(--amber); }
+.pdf-icon { font-size: 13px; }
+
+.table-wrap {
+  border: 1px solid var(--line-strong);
+  background: var(--paper-raised);
+  overflow-x: auto;
+}
+
+.log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  min-width: 640px;
+}
+
+.log-table thead th {
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-strong);
+  background: #EAEBE5;
+  position: sticky;
+  top: 0;
+}
+
+.log-table tbody td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.log-table tbody tr.row-off { background: var(--paper); }
+.log-table tbody tr.row-leave td.col-date,
+.log-table tbody tr.row-leave td.col-day { color: var(--clay); }
+.log-table tbody tr.row-holiday td.col-date,
+.log-table tbody tr.row-holiday td.col-day { color: var(--ink-soft); }
+.log-table tbody tr.row-ot { background: var(--amber-soft); }
+
+.log-table tbody tr.is-today { outline: 2px solid var(--steel); outline-offset: -2px; }
+
+.col-date, .col-day {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.col-day { color: var(--ink-soft); font-size: 13px; }
+
+select.status-select {
+  width: 100%;
+  min-width: 150px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font-family: var(--font-bn);
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+input.ot-input {
+  width: 78px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+input.ot-input:disabled {
+  background: var(--paper);
+  color: var(--line-strong);
+}
+
+input.note-input {
+  width: 100%;
+  min-width: 140px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-bn);
+  font-size: 13.5px;
+}
+
+.footnote {
+  margin-top: 16px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* ---------- PRINT / PDF TEMPLATE (offscreen) ---------- */
+.print-area {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 760px;
+  background: #fff;
+  color: #1B2430;
+  font-family: 'Hind Siliguri', sans-serif;
+  padding: 36px;
+}
+
+.print-area * { box-sizing: border-box; }
+
+.print-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  border-bottom: 3px solid #1B2430;
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+}
+.print-header h1 { font-size: 22px; margin: 0 0 4px; }
+.print-header .p-sub { font-size: 13px; color: #4A5568; margin: 0; }
+.print-header .p-month {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.print-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  border: 1px solid #B9BCB2;
+  margin-bottom: 22px;
+}
+.print-stats div {
+  padding: 12px 6px;
+  text-align: center;
+  border-left: 1px solid #D8DAD2;
+}
+.print-stats div:first-child { border-left: none; }
+.print-stats .p-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 20px;
+  display: block;
+}
+.print-stats .p-lbl { font-size: 11px; color: #4A5568; }
+
+.print-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.print-table th, .print-table td {
+  border: 1px solid #D8DAD2;
+  padding: 6px 8px;
+  text-align: left;
+}
+.print-table th {
+  background: #EAEBE5;
+  font-size: 11.5px;
+}
+.print-table td.p-num-cell { font-family: 'JetBrains Mono', monospace; text-align: right; }
+.print-table tr.p-ot-row { background: #F3E3C6; }
+.print-table tr.p-leave-row td { color: #A5482E; }
+.print-table tr.p-holiday-row td { color: #4A5568; }
+
+.print-footer {
+  margin-top: 18px;
+  font-size: 11px;
+  color: #4A5568;
+  text-align: right;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 700px) {
+  .summary-strip { grid-template-columns: repeat(3, 1fr); }
+  .stat-card:nth-child(4) { border-left: none; }
+  .topbar { flex-direction: column; align-items: flex-start; }
+  .month-nav { width: 100%; justify-content: space-between; }
+}
+
+@media (max-width: 480px) {
+  .summary-strip { grid-template-columns: repeat(2, 1fr); }
+  .stat-card:nth-child(3) { border-left: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- টপ বার -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">⏱</span>
+      <div class="brand-text">
+        <h1>টাইম লগ</h1>
+        <p>হাজিরা ও ওভারটাইম খাতা</p>
+      </div>
+    </div>
+
+    <div class="month-nav">
+      <button id="prevMonth" class="nav-btn" aria-label="আগের মাস">‹</button>
+      <div class="month-display">
+        <span id="monthLabel">সেপ্টেম্বর ২০২৬</span>
+      </div>
+      <button id="nextMonth" class="nav-btn" aria-label="পরের মাস">›</button>
+      <button id="todayBtn" class="today-btn">আজকের মাস</button>
+    </div>
+  </header>
+
+  <main class="content">
+
+    <!-- সামারি স্ট্রিপ -->
+    <section class="summary-strip" aria-label="মাসের সারসংক্ষেপ">
+      <div class="stat-card stat-office">
+        <span class="stat-num" id="statOffice">০</span>
+        <span class="stat-label">অফিস হয়েছে</span>
+      </div>
+      <div class="stat-card stat-holiday">
+        <span class="stat-num" id="statHoliday">০</span>
+        <span class="stat-label">বন্ধ ছিল</span>
+      </div>
+      <div class="stat-card stat-leave">
+        <span class="stat-num" id="statLeave">০</span>
+        <span class="stat-label">ব্যক্তিগত ছুটি</span>
+      </div>
+      <div class="stat-card stat-ot-days">
+        <span class="stat-num" id="statOtDays">০</span>
+        <span class="stat-label">ওভারটাইম হয়েছে</span>
+      </div>
+      <div class="stat-card stat-ot-hours">
+        <span class="stat-num" id="statOtHours">০.০</span>
+        <span class="stat-label">মোট ওভারটাইম (ঘন্টা)</span>
+      </div>
+    </section>
+
+    <!-- দিনভিত্তিক লগ টেবিল -->
+    <section class="log-section">
+      <div class="log-head">
+        <h2>দৈনিক এন্ট্রি</h2>
+        <button id="downloadPdf" class="pdf-btn">
+          <span class="pdf-icon">⬇</span> মাসের সামারি PDF
+        </button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="log-table" id="logTable">
+          <thead>
+            <tr>
+              <th class="col-date">তারিখ</th>
+              <th class="col-day">বার</th>
+              <th class="col-status">অবস্থা</th>
+              <th class="col-ot">ওভারটাইম (ঘন্টা)</th>
+              <th class="col-note">নোট</th>
+            </tr>
+          </thead>
+          <tbody id="logTbody">
+            <!-- জাভাস্ক্রিপ্ট দিয়ে ভরা হবে -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="footnote">সব তথ্য শুধু আপনার এই ব্রাউজারে সংরক্ষিত থাকে — অন্য কোনো সার্ভারে যায় না।</p>
+  </main>
+</div>
+
+<!-- PDF এর জন্য লুকানো প্রিন্ট-রেডি টেমপ্লেট -->
+<div id="printArea" class="print-area"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- CONSTANTS ---------------- */
+  const STORAGE_KEY = "factoryTimeLog_v1";
+
+  const MONTH_NAMES_BN = [
+    "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
+    "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"
+  ];
+  const DAY_NAMES_BN = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহ", "শুক্র", "শনি"];
+  const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+
+  const STATUS = {
+    office: { label: "অফিস (উপস্থিত)", rowClass: "" },
+    company_holiday: { label: "কোম্পানির ছুটি", rowClass: "row-holiday" },
+    personal_leave: { label: "ব্যক্তিগত ছুটি", rowClass: "row-leave" }
+  };
+
+  /* ---------------- STATE ---------------- */
+  let currentDate = new Date();
+  currentDate.setDate(1);
+
+  /* ---------------- HELPERS ---------------- */
+  function toBnDigits(input) {
+    return String(input).replace(/[0-9]/g, (d) => BN_DIGITS[d]);
+  }
+
+  function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function monthKey(date) {
+    return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}`;
+  }
+
+  function dateKey(date) {
+    return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+  }
+
+  function daysInMonth(date) {
+    return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  }
+
+  function loadAllData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      console.error("লোড করতে সমস্যা হয়েছে:", e);
+      return {};
+    }
+  }
+
+  function saveAllData(data) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      console.error("সেভ করতে সমস্যা হয়েছে:", e);
+      alert("ডেটা সেভ করা যায়নি। ব্রাউজারের স্টোরেজ পূর্ণ হয়ে থাকতে পারে।");
+    }
+  }
+
+  function getMonthEntries(date) {
+    const all = loadAllData();
+    const key = monthKey(date);
+    if (!all[key]) all[key] = {};
+
+    const total = daysInMonth(date);
+    let changed = false;
+    for (let d = 1; d <= total; d++) {
+      const dt = new Date(date.getFullYear(), date.getMonth(), d);
+      const dk = dateKey(dt);
+      if (!all[key][dk]) {
+        const isFriday = dt.getDay() === 5;
+        all[key][dk] = {
+          status: isFriday ? "company_holiday" : "office",
+          ot: 0,
+          note: ""
+        };
+        changed = true;
+      }
+    }
+    if (changed) {
+      saveAllData(all);
+    }
+    return all[key];
+  }
+
+  function updateEntry(date, dk, patch) {
+    const all = loadAllData();
+    const key = monthKey(date);
+    if (!all[key]) all[key] = {};
+    if (!all[key][dk]) all[key][dk] = { status: "office", ot: 0, note: "" };
+    Object.assign(all[key][dk], patch);
+    saveAllData(all);
+  }
+
+  /* ---------------- RENDER ---------------- */
+  function renderMonthLabel() {
+    document.getElementById("monthLabel").textContent =
+      `${MONTH_NAMES_BN[currentDate.getMonth()]} ${toBnDigits(currentDate.getFullYear())}`;
+  }
+
+  function renderTable() {
+    const entries = getMonthEntries(currentDate);
+    const tbody = document.getElementById("logTbody");
+    tbody.innerHTML = "";
+
+    const total = daysInMonth(currentDate);
+    const today = new Date();
+    const isCurrentMonth =
+      today.getFullYear() === currentDate.getFullYear() &&
+      today.getMonth() === currentDate.getMonth();
+
+    for (let d = 1; d <= total; d++) {
+      const dt = new Date(currentDate.getFullYear(), currentDate.getMonth(), d);
+      const dk = dateKey(dt);
+      const entry = entries[dk];
+
+      const tr = document.createElement("tr");
+      const statusInfo = STATUS[entry.status] || STATUS.office;
+      if (statusInfo.rowClass) tr.classList.add(statusInfo.rowClass);
+      if (entry.status === "office" && Number(entry.ot) > 0) tr.classList.add("row-ot");
+      if (isCurrentMonth && d === today.getDate()) tr.classList.add("is-today");
+
+      // তারিখ
+      const tdDate = document.createElement("td");
+      tdDate.className = "col-date";
+      tdDate.textContent = toBnDigits(pad2(d)) + "/" + toBnDigits(pad2(currentDate.getMonth() + 1));
+      tr.appendChild(tdDate);
+
+      // বার
+      const tdDay = document.createElement("td");
+      tdDay.className = "col-day";
+      tdDay.textContent = DAY_NAMES_BN[dt.getDay()];
+      tr.appendChild(tdDay);
+
+      // অবস্থা
+      const tdStatus = document.createElement("td");
+      tdStatus.className = "col-status";
+      const select = document.createElement("select");
+      select.className = "status-select";
+      Object.keys(STATUS).forEach((key) => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = STATUS[key].label;
+        if (key === entry.status) opt.selected = true;
+        select.appendChild(opt);
+      });
+      select.addEventListener("change", () => {
+        const newStatus = select.value;
+        const patch = { status: newStatus };
+        if (newStatus !== "office") patch.ot = 0;
+        updateEntry(currentDate, dk, patch);
+        renderTable();
+        renderSummary();
+      });
+      tdStatus.appendChild(select);
+      tr.appendChild(tdStatus);
+
+      // ওভারটাইম
+      const tdOt = document.createElement("td");
+      tdOt.className = "col-ot";
+      const otInput = document.createElement("input");
+      otInput.type = "number";
+      otInput.min = "0";
+      otInput.step = "0.5";
+      otInput.max = "24";
+      otInput.className = "ot-input";
+      otInput.value = entry.ot || 0;
+      otInput.disabled = entry.status !== "office";
+      otInput.addEventListener("input", () => {
+        let val = parseFloat(otInput.value);
+        if (isNaN(val) || val < 0) val = 0;
+        updateEntry(currentDate, dk, { ot: val });
+        tr.classList.toggle("row-ot", val > 0);
+        renderSummary();
+      });
+      tdOt.appendChild(otInput);
+      tr.appendChild(tdOt);
+
+      // নোট
+      const tdNote = document.createElement("td");
+      tdNote.className = "col-note";
+      const noteInput = document.createElement("input");
+      noteInput.type = "text";
+      noteInput.className = "note-input";
+      noteInput.placeholder = "—";
+      noteInput.value = entry.note || "";
+      noteInput.addEventListener("change", () => {
+        updateEntry(currentDate, dk, { note: noteInput.value });
+      });
+      tdNote.appendChild(noteInput);
+      tr.appendChild(tdNote);
+
+      tbody.appendChild(tr);
+    }
+  }
+
+  function computeStats(entries) {
+    let officeDays = 0, holidayDays = 0, leaveDays = 0, otDays = 0, totalOt = 0;
+    Object.values(entries).forEach((e) => {
+      if (e.status === "office") {
+        officeDays++;
+        const ot = Number(e.ot) || 0;
+        if (ot > 0) { otDays++; totalOt += ot; }
+      } else if (e.status === "company_holiday") {
+        holidayDays++;
+      } else if (e.status === "personal_leave") {
+        leaveDays++;
+      }
+    });
+    return { officeDays, holidayDays, leaveDays, otDays, totalOt };
+  }
+
+  function renderSummary() {
+    const entries = getMonthEntries(currentDate);
+    const s = computeStats(entries);
+    document.getElementById("statOffice").textContent = toBnDigits(s.officeDays);
+    document.getElementById("statHoliday").textContent = toBnDigits(s.holidayDays);
+    document.getElementById("statLeave").textContent = toBnDigits(s.leaveDays);
+    document.getElementById("statOtDays").textContent = toBnDigits(s.otDays);
+    document.getElementById("statOtHours").textContent = toBnDigits(s.totalOt.toFixed(1));
+  }
+
+  function renderAll() {
+    renderMonthLabel();
+    renderTable();
+    renderSummary();
+  }
+
+  /* ---------------- NAVIGATION ---------------- */
+  document.getElementById("prevMonth").addEventListener("click", () => {
+    currentDate.setMonth(currentDate.getMonth() - 1);
+    renderAll();
+  });
+  document.getElementById("nextMonth").addEventListener("click", () => {
+    currentDate.setMonth(currentDate.getMonth() + 1);
+    renderAll();
+  });
+  document.getElementById("todayBtn").addEventListener("click", () => {
+    currentDate = new Date();
+    currentDate.setDate(1);
+    renderAll();
+  });
+
+  /* ---------------- PDF EXPORT ---------------- */
+  function buildPrintHtml() {
+    const entries = getMonthEntries(currentDate);
+    const s = computeStats(entries);
+    const total = daysInMonth(currentDate);
+
+    let rows = "";
+    for (let d = 1; d <= total; d++) {
+      const dt = new Date(currentDate.getFullYear(), currentDate.getMonth(), d);
+      const dk = dateKey(dt);
+      const e = entries[dk];
+      const statusInfo = STATUS[e.status] || STATUS.office;
+      let rowClass = "";
+      if (e.status === "company_holiday") rowClass = "p-holiday-row";
+      if (e.status === "personal_leave") rowClass = "p-leave-row";
+      if (e.status === "office" && Number(e.ot) > 0) rowClass = "p-ot-row";
+
+      rows += `<tr class="${rowClass}">
+        <td>${toBnDigits(pad2(d))}/${toBnDigits(pad2(currentDate.getMonth() + 1))}</td>
+        <td>${DAY_NAMES_BN[dt.getDay()]}</td>
+        <td>${statusInfo.label}</td>
+        <td class="p-num-cell">${e.status === "office" ? toBnDigits((Number(e.ot) || 0).toFixed(1)) : "—"}</td>
+        <td>${e.note ? escapeHtml(e.note) : "—"}</td>
+      </tr>`;
+    }
+
+    return `
+      <div class="print-header">
+        <div>
+          <h1>টাইম লগ — মাসিক সামারি</h1>
+          <p class="p-sub">হাজিরা ও ওভারটাইম বিবরণী</p>
+        </div>
+        <div class="p-month">${MONTH_NAMES_BN[currentDate.getMonth()]} ${toBnDigits(currentDate.getFullYear())}</div>
+      </div>
+
+      <div class="print-stats">
+        <div><span class="p-num">${toBnDigits(s.officeDays)}</span><span class="p-lbl">অফিস হয়েছে</span></div>
+        <div><span class="p-num">${toBnDigits(s.holidayDays)}</span><span class="p-lbl">কোম্পানির ছুটি</span></div>
+        <div><span class="p-num">${toBnDigits(s.leaveDays)}</span><span class="p-lbl">ব্যক্তিগত ছুটি</span></div>
+        <div><span class="p-num">${toBnDigits(s.otDays)}</span><span class="p-lbl">ওভারটাইম হয়েছে</span></div>
+        <div><span class="p-num">${toBnDigits(s.totalOt.toFixed(1))}</span><span class="p-lbl">মোট ওভারটাইম (ঘন্টা)</span></div>
+      </div>
+
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th>তারিখ</th><th>বার</th><th>অবস্থা</th><th>ওভারটাইম (ঘন্টা)</th><th>নোট</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+
+      <div class="print-footer">তৈরি হয়েছে: ${toBnDigits(pad2(new Date().getDate()))}/${toBnDigits(pad2(new Date().getMonth() + 1))}/${toBnDigits(new Date().getFullYear())}</div>
+    `;
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  document.getElementById("downloadPdf").addEventListener("click", async () => {
+    const btn = document.getElementById("downloadPdf");
+    const originalText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="pdf-icon">⏳</span> তৈরি হচ্ছে...';
+
+    const printArea = document.getElementById("printArea");
+    printArea.innerHTML = buildPrintHtml();
+
+    try {
+      const canvas = await html2canvas(printArea, { scale: 2, backgroundColor: "#ffffff" });
+      const imgData = canvas.toDataURL("image/png");
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: "p", unit: "pt", format: "a4" });
+
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const margin = 24;
+      const usableWidth = pageWidth - margin * 2;
+      const imgHeight = (canvas.height * usableWidth) / canvas.width;
+
+      let heightLeft = imgHeight;
+      let position = margin;
+
+      pdf.addImage(imgData, "PNG", margin, position, usableWidth, imgHeight);
+      heightLeft -= (pageHeight - margin * 2);
+
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight + margin;
+        pdf.addPage();
+        pdf.addImage(imgData, "PNG", margin, position, usableWidth, imgHeight);
+        heightLeft -= (pageHeight - margin * 2);
+      }
+
+      const fname = `TimeLog-${monthKey(currentDate)}.pdf`;
+      pdf.save(fname);
+    } catch (err) {
+      console.error(err);
+      alert("PDF তৈরি করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = originalText;
+    }
+  });
+
+  /* ---------------- INIT ---------------- */
+  renderAll();
+})();
+</script>
+</body>
+</html>
