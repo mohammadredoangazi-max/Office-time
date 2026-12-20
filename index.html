@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2A4054">
+<title>টাইম লগ — ওভারটাইম ও হাজিরা খাতা</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --ink: #1B2430;
+  --ink-soft: #4A5568;
+  --paper: #F3F4F0;
+  --paper-raised: #FFFFFF;
+  --line: #D8DAD2;
+  --line-strong: #B9BCB2;
+
+  --steel: #3E5C76;
+  --steel-deep: #2A4054;
+  --amber: #C7821A;
+  --amber-soft: #F3E3C6;
+  --sage: #3D6E5C;
+  --sage-soft: #DCEBE4;
+  --clay: #A5482E;
+  --clay-soft: #F1DCD4;
+  --pending: #8A8D85;
+
+  --radius-sm: 4px;
+  --font-bn: 'Hind Siliguri', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-bn);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 16px 60px;
+}
+
+/* ---------- TOPBAR ---------- */
+.topbar {
+  padding: 22px 0 16px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+
+.brand-mark { font-size: 26px; color: var(--amber); line-height: 1; }
+
+.brand-text h1 { margin: 0; font-size: 20px; font-weight: 700; }
+.brand-text p { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-soft); }
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.nav-btn {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-size: 18px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.nav-btn:active { background: var(--steel); border-color: var(--steel); color: #fff; }
+
+.month-display {
+  flex: 1;
+  min-width: 130px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 15px;
+  padding: 8px 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper-raised);
+}
+
+.today-btn {
+  border: none;
+  background: none;
+  color: var(--steel-deep);
+  font-family: var(--font-bn);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  padding: 8px 2px;
+  width: 100%;
+  text-align: center;
+}
+
+/* ---------- SUMMARY STRIP ---------- */
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  border: 1px solid var(--line-strong);
+  background: var(--line);
+  margin-top: 20px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 14px 6px;
+  background: var(--paper-raised);
+  border-bottom: 3px solid transparent;
+}
+
+.stat-office  { border-bottom-color: var(--sage); }
+.stat-holiday { border-bottom-color: var(--ink-soft); }
+.stat-leave   { border-bottom-color: var(--clay); }
+.stat-ot-days { border-bottom-color: var(--amber); }
+.stat-ot-hours{ border-bottom-color: var(--steel); grid-column: span 2; }
+
+.stat-num {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label { font-size: 12px; color: var(--ink-soft); text-align: center; }
+
+/* ---------- LOG SECTION ---------- */
+.log-section { margin-top: 30px; }
+
+.log-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.log-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
+
+.log-hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.backup-row { margin-top: 8px; }
+.backup-btn { font-size: 12.5px; padding: 9px 10px; color: var(--ink-soft); }
+
+.pdf-btn, .bulk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 11px 14px;
+  font-family: var(--font-bn);
+  font-size: 13.5px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  flex: 1;
+  justify-content: center;
+}
+.pdf-btn { background: var(--steel-deep); color: #fff; }
+.pdf-btn:active { background: var(--amber); }
+.bulk-btn { background: var(--paper-raised); color: var(--ink); border: 1px solid var(--line-strong); }
+.bulk-btn:active { background: var(--paper); }
+.pdf-icon { font-size: 13px; }
+
+/* ---------- DAY CARDS ---------- */
+.day-list { display: flex; flex-direction: column; gap: 10px; }
+
+.day-card {
+  background: var(--paper-raised);
+  border: 1px solid var(--line-strong);
+  border-left: 5px solid var(--pending);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.day-card[data-status="pending"] { border-left-color: var(--pending); }
+.day-card[data-status="office"] { border-left-color: var(--sage); }
+.day-card[data-status="office"][data-has-ot="1"] { border-left-color: var(--amber); background: var(--amber-soft); }
+.day-card[data-status="company_holiday"] { border-left-color: var(--ink-soft); background: #ECEDE8; }
+.day-card[data-status="personal_leave"] { border-left-color: var(--clay); background: var(--clay-soft); }
+.day-card.is-today { box-shadow: 0 0 0 2px var(--steel) inset; }
+
+.day-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.day-date {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 15px;
+}
+.day-name { font-size: 12.5px; color: var(--ink-soft); margin-left: 6px; }
+
+.pending-tag {
+  font-size: 11px;
+  color: var(--pending);
+  border: 1px dashed var(--pending);
+  padding: 2px 7px;
+  border-radius: 20px;
+}
+
+.field-row { margin-top: 8px; }
+.field-row label {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+
+select.status-select,
+select.ot-select {
+  width: 100%;
+  padding: 10px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font-family: var(--font-bn);
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.ot-custom-wrap { margin-top: 6px; }
+input.ot-custom {
+  width: 100%;
+  padding: 10px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+}
+
+.ot-field { display: none; }
+.day-card[data-status="office"] .ot-field { display: block; }
+
+input.note-input {
+  width: 100%;
+  padding: 9px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-bn);
+  font-size: 13.5px;
+}
+
+.footnote {
+  margin-top: 20px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* ---------- PRINT / PDF TEMPLATE (offscreen) ---------- */
+.print-area {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 760px;
+  background: #fff;
+  color: #1B2430;
+  font-family: 'Hind Siliguri', sans-serif;
+  padding: 36px;
+}
+.print-area * { box-sizing: border-box; }
+
+.print-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  border-bottom: 3px solid #1B2430;
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+}
+.print-header h1 { font-size: 22px; margin: 0 0 4px; }
+.print-header .p-sub { font-size: 13px; color: #4A5568; margin: 0; }
+.print-header .p-month { font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 700; }
+
+.print-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border: 1px solid #B9BCB2;
+  margin-bottom: 22px;
+}
+.print-stats div { padding: 12px 6px; text-align: center; border-left: 1px solid #D8DAD2; }
+.print-stats div:first-child { border-left: none; }
+.print-stats .p-num { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 20px; display: block; }
+.print-stats .p-lbl { font-size: 11px; color: #4A5568; }
+
+.print-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.print-table th, .print-table td { border: 1px solid #D8DAD2; padding: 6px 8px; text-align: left; }
+.print-table th { background: #EAEBE5; font-size: 11.5px; }
+.print-table td.p-num-cell { font-family: 'JetBrains Mono', monospace; text-align: right; }
+.print-table tr.p-ot-row { background: #F3E3C6; }
+.print-table tr.p-leave-row td { color: #A5482E; }
+.print-table tr.p-holiday-row td { color: #4A5568; }
+.print-table tr.p-pending-row td { color: #8A8D85; }
+
+.print-footer { margin-top: 18px; font-size: 11px; color: #4A5568; text-align: right; }
+
+.app{padding-bottom:90px}
+.view{display:none}
+body[data-tab=home] #v-home,body[data-tab=entries] #v-entries,body[data-tab=salary] #v-salary,body[data-tab=settings] #v-settings{display:block}
+body[data-tab=home] .month-nav,body[data-tab=settings] .month-nav,body[data-tab=salary] .summary-strip,body[data-tab=settings] .summary-strip{display:none}
+.vt{font-size:16px;margin:22px 0 10px}
+.bnav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--paper-raised);border-top:1px solid var(--line-strong);padding-bottom:env(safe-area-inset-bottom);z-index:9}
+.bnav button{flex:1;border:0;background:none;padding:9px 0 8px;font-family:var(--font-bn);font-size:12px;color:var(--ink-soft);display:flex;flex-direction:column;align-items:center;gap:2px}
+.bnav button span{font-size:19px}
+.bnav button.on{color:var(--steel-deep);font-weight:700;box-shadow:inset 0 3px 0 var(--amber)}
+.box{background:var(--paper-raised);border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:14px}
+table.pay{width:100%;border-collapse:collapse;font-size:14px}
+table.pay td{padding:7px 0;border-bottom:1px solid var(--line)}
+table.pay td:last-child{text-align:right;font-family:var(--font-mono);font-weight:600}
+table.pay tr.tot td{border-top:2px solid var(--ink);font-size:16px;font-weight:700}
+.frm{display:grid;gap:8px}
+.frm input{width:100%;padding:10px 8px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);font-family:var(--font-bn);font-size:14.5px}
+.frm label{font-size:12px;color:var(--ink-soft);margin-bottom:-4px}
+.adv{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.adv button{border:0;background:none;color:var(--clay);font-size:16px;padding:4px 8px}
+.hint{font-size:12px;color:var(--ink-soft);margin:6px 0 0}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">⏱</span>
+      <div class="brand-text">
+        <h1>টাইম লগ</h1>
+        <p>হাজিরা ও ওভারটাইম খাতা</p>
+      </div>
+    </div>
+
+    <div class="month-nav">
+      <button id="prevMonth" class="nav-btn" aria-label="আগের মাস">‹</button>
+      <div class="month-display"><span id="monthLabel">সেপ্টেম্বর ২০২৬</span></div>
+      <button id="nextMonth" class="nav-btn" aria-label="পরের মাস">›</button>
+      <button id="todayBtn" class="today-btn">আজকের মাসে ফিরে যান</button>
+    </div>
+  </header>
+
+  <main class="content">
+<div id="v-home" class="view"><h2 class="vt">আজকের এন্ট্রি</h2><div id="todayCard"></div><div id="homePay" class="box" style="margin-top:12px"></div></div>
+
+    <section class="summary-strip" aria-label="মাসের সারসংক্ষেপ">
+      <div class="stat-card stat-office">
+        <span class="stat-num" id="statOffice">০</span>
+        <span class="stat-label">অফিস হয়েছে</span>
+      </div>
+      <div class="stat-card stat-holiday">
+        <span class="stat-num" id="statHoliday">০</span>
+        <span class="stat-label">কোম্পানির ছুটি</span>
+      </div>
+      <div class="stat-card stat-leave">
+        <span class="stat-num" id="statLeave">০</span>
+        <span class="stat-label">ব্যক্তিগত ছুটি</span>
+      </div>
+      <div class="stat-card stat-ot-days">
+        <span class="stat-num" id="statOtDays">০</span>
+        <span class="stat-label">ওভারটাইম হয়েছে</span>
+      </div>
+      <div class="stat-card stat-ot-hours">
+        <span class="stat-num" id="statOtHours">০.০</span>
+        <span class="stat-label">মোট ওভারটাইম (ঘণ্টা)</span>
+      </div>
+    </section>
+
+    <section class="log-section view" id="v-entries">
+      <div class="log-head">
+        <h2>দৈনিক এন্ট্রি</h2>
+        <p class="log-hint">প্রতিটা দিনের জন্য নিচ থেকে অবস্থা বেছে নিন — যতক্ষণ না বেছে নিচ্ছেন ততক্ষণ সেই দিন কোনো হিসাবে যোগ হবে না।</p>
+        <div class="action-row">
+          <button id="markFridays" class="bulk-btn">এই মাসের সব শুক্রবার ছুটি করুন</button>
+          <button id="downloadPdf" class="pdf-btn">
+            <span class="pdf-icon">⬇</span> মাসের সামারি PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="day-list" id="dayList">
+        <!-- জাভাস্ক্রিপ্ট দিয়ে ভরা হবে -->
+      </div>
+    </section>
+
+    <div id="v-salary" class="view"><h2 class="vt">মাসের বেতন হিসাব</h2><div class="box" id="salaryBox"></div>
+<div class="box"><h3>অগ্রিম / ধার নেওয়া</h3><div class="frm"><label>তারিখ</label><input type="date" id="aDate"><label>টাকার পরিমাণ</label><input type="number" id="aAmt" placeholder="যেমন ২০০০"><input type="text" id="aNote" placeholder="নোট (ঐচ্ছিক)"><button class="pdf-btn" id="aAdd">যোগ করুন</button></div><div id="advList" style="margin-top:8px"></div></div></div>
+<div id="v-settings" class="view"><h2 class="vt">সেটিংস</h2>
+<div class="box"><h3>বেতনের তথ্য</h3><div class="frm"><label>মাসিক বেসিক বেতন (টাকা)</label><input type="number" id="sBasic"><label>অন্যান্য ভাতা — মাসিক (টাকা)</label><input type="number" id="sAllow"><label>ওভারটাইম রেট (টাকা/ঘণ্টা)</label><input type="number" step="0.01" id="sRate"><button class="bulk-btn" id="autoRate">বেসিক ÷ ২০৮ × ২ দিয়ে রেট বের করুন</button><label style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" id="sDeduct" style="width:auto"> ব্যক্তিগত ছুটির জন্য বেতন কাটা হয় (বেসিক ÷ ৩০ প্রতিদিন)</label></div><p class="hint">ওভারটাইম রেট আপনার পে-স্লিপ দেখে মিলিয়ে নিন।</p></div>
+<div class="box"><h3>অ্যাপের মতো ইনস্টল</h3><button class="pdf-btn" id="installBtn" style="width:100%">📲 হোম স্ক্রিনে শর্টকাট বানান</button></div>
+<div class="box"><h3>ব্যাকআপ</h3>
+        <div class="action-row backup-row">
+          <button id="backupBtn" class="bulk-btn backup-btn">🔒 সব ডেটা ব্যাকআপ ডাউনলোড</button>
+          <button id="restoreBtn" class="bulk-btn backup-btn">↺ ব্যাকআপ ফাইল থেকে ফেরত আনুন</button>
+          <input type="file" id="restoreFile" accept="application/json" hidden>
+        </div></div></div>
+<p class="footnote">সব তথ্য শুধু আপনার এই ব্রাউজারে সংরক্ষিত থাকে — অন্য কোনো সার্ভারে যায় না। ব্রাউজারের ডেটা মুছে গেলে এন্ট্রিও হারিয়ে যাবে, তাই মাঝে মাঝে "ব্যাকআপ ডাউনলোড" করে রাখুন।</p>
+  </main>
+</div>
+
+<nav class="bnav"><button data-tab="home"><span>🏠</span>হোম</button><button data-tab="entries"><span>📒</span>এন্ট্রি</button><button data-tab="salary"><span>💰</span>বেতন</button><button data-tab="settings"><span>⚙️</span>সেটিংস</button></nav>
+<div id="printArea" class="print-area"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "factoryTimeLog_v2";
+
+  const MONTH_NAMES_BN = [
+    "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
+    "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"
+  ];
+  const DAY_NAMES_BN = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহ", "শুক্র", "শনি"];
+  const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+
+  const STATUS = {
+    pending: { label: "— এখনো এন্ট্রি হয়নি —" },
+    office: { label: "অফিস (উপস্থিত)" },
+    company_holiday: { label: "কোম্পানির ছুটি" },
+    personal_leave: { label: "ব্যক্তিগত ছুটি" }
+  };
+
+  const OT_PRESETS = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8];
+
+  let currentDate = new Date();
+  currentDate.setDate(1);
+
+  function toBnDigits(input) {
+    return String(input).replace(/[0-9]/g, (d) => BN_DIGITS[d]);
+  }
+  function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+  function monthKey(date) { return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}`; }
+  function dateKey(date) { return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`; }
+  function daysInMonth(date) { return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate(); }
+
+  function loadAllData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      console.error("লোড করতে সমস্যা হয়েছে:", e);
+      return {};
+    }
+  }
+
+  function saveAllData(data) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      console.error("সেভ করতে সমস্যা হয়েছে:", e);
+      alert("ডেটা সেভ করা যায়নি। ব্রাউজারের স্টোরেজ পূর্ণ হয়ে থাকতে পারে।");
+    }
+  }
+
+  // নতুন কোনো দিনের জন্য ডিফল্ট এন্ট্রি তৈরি করে না — শুধু ফাঁকা থাকলে "pending" হিসেবে দেখায়।
+  function getMonthEntries(date) {
+    const all = loadAllData();
+    const key = monthKey(date);
+    if (!all[key]) all[key] = {};
+    return all[key];
+  }
+
+  function getEntry(entries, dk) {
+    return entries[dk] || { status: "pending", ot: 0, note: "" };
+  }
+
+  function updateEntry(date, dk, patch) {
+    const all = loadAllData();
+    const key = monthKey(date);
+    if (!all[key]) all[key] = {};
+    if (!all[key][dk]) all[key][dk] = { status: "pending", ot: 0, note: "" };
+    Object.assign(all[key][dk], patch);
+    saveAllData(all);
+  }
+
+  function renderMonthLabel() {
+    document.getElementById("monthLabel").textContent =
+      `${MONTH_NAMES_BN[currentDate.getMonth()]} ${toBnDigits(currentDate.getFullYear())}`;
+  }
+
+  function buildOtOptions(selectedOt) {
+    let isPreset = OT_PRESETS.includes(Number(selectedOt));
+    let html = "";
+    OT_PRESETS.forEach((v) => {
+      const label = v === 0 ? "০ ঘণ্টা (নেই)" : `${toBnDigits(v)} ঘণ্টা`;
+      html += `<option value="${v}" ${Number(selectedOt) === v ? "selected" : ""}>${label}</option>`;
+    });
+    html += `<option value="custom" ${!isPreset ? "selected" : ""}>অন্য পরিমাণ লিখুন…</option>`;
+    return html;
+  }
+
+  function renderDayList(list0, only) {
+    const entries = getMonthEntries(currentDate);
+    const list = list0 || document.getElementById("dayList");
+    list.innerHTML = "";
+
+    const total = daysInMonth(currentDate);
+    const today = new Date();
+    const isCurrentMonth =
+      today.getFullYear() === currentDate.getFullYear() &&
+      today.getMonth() === currentDate.getMonth();
+
+    for (let d = only || 1; d <= (only || total); d++) {
+      const dt = new Date(currentDate.getFullYear(), currentDate.getMonth(), d);
+      const dk = dateKey(dt);
+      const entry = getEntry(entries, dk);
+
+      const card = document.createElement("div");
+      card.className = "day-card";
+      card.dataset.status = entry.status;
+      card.dataset.hasOt = (entry.status === "office" && Number(entry.ot) > 0) ? "1" : "0";
+      if (isCurrentMonth && d === today.getDate()) card.classList.add("is-today");
+
+      const head = document.createElement("div");
+      head.className = "day-card-head";
+      head.innerHTML = `
+        <div>
+          <span class="day-date">${toBnDigits(pad2(d))}/${toBnDigits(pad2(currentDate.getMonth() + 1))}</span>
+          <span class="day-name">${DAY_NAMES_BN[dt.getDay()]}বার</span>
+        </div>
+        ${entry.status === "pending" ? '<span class="pending-tag">বাকি আছে</span>' : ""}
+      `;
+      card.appendChild(head);
+
+      // অবস্থা নির্বাচন
+      const statusRow = document.createElement("div");
+      statusRow.className = "field-row";
+      statusRow.innerHTML = `<label>আজ কী ছিল?</label>`;
+      const statusSelect = document.createElement("select");
+      statusSelect.className = "status-select";
+      Object.keys(STATUS).forEach((key) => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = STATUS[key].label;
+        if (key === entry.status) opt.selected = true;
+        statusSelect.appendChild(opt);
+      });
+      statusSelect.addEventListener("change", () => {
+        const newStatus = statusSelect.value;
+        const patch = { status: newStatus };
+        if (newStatus !== "office") patch.ot = 0;
+        updateEntry(currentDate, dk, patch);
+        renderAll();
+      });
+      statusRow.appendChild(statusSelect);
+      card.appendChild(statusRow);
+
+      // ওভারটাইম (শুধু অফিস হলে দেখাবে)
+      const otField = document.createElement("div");
+      otField.className = "field-row ot-field";
+      otField.innerHTML = `<label>ওভারটাইম কত ঘণ্টা?</label>`;
+      const otSelect = document.createElement("select");
+      otSelect.className = "ot-select";
+      otSelect.innerHTML = buildOtOptions(entry.ot);
+      otField.appendChild(otSelect);
+
+      const customWrap = document.createElement("div");
+      customWrap.className = "ot-custom-wrap";
+      const isPresetVal = OT_PRESETS.includes(Number(entry.ot));
+      customWrap.style.display = isPresetVal ? "none" : "block";
+      const customInput = document.createElement("input");
+      customInput.type = "number";
+      customInput.min = "0";
+      customInput.step = "0.25";
+      customInput.max = "24";
+      customInput.className = "ot-custom";
+      customInput.placeholder = "ঘণ্টায় লিখুন, যেমন ২.৫";
+      customInput.value = isPresetVal ? "" : entry.ot;
+      customWrap.appendChild(customInput);
+      otField.appendChild(customWrap);
+
+      otSelect.addEventListener("change", () => {
+        if (otSelect.value === "custom") {
+          customWrap.style.display = "block";
+          customInput.focus();
+        } else {
+          customWrap.style.display = "none";
+          const val = parseFloat(otSelect.value);
+          updateEntry(currentDate, dk, { ot: val });
+          card.dataset.hasOt = val > 0 ? "1" : "0";
+          renderSummary();
+        }
+      });
+
+      customInput.addEventListener("input", () => {
+        let val = parseFloat(customInput.value);
+        if (isNaN(val) || val < 0) val = 0;
+        updateEntry(currentDate, dk, { ot: val });
+        card.dataset.hasOt = val > 0 ? "1" : "0";
+        renderSummary();
+      });
+
+      card.appendChild(otField);
+
+      // নোট
+      const noteRow = document.createElement("div");
+      noteRow.className = "field-row";
+      noteRow.innerHTML = `<label>নোট (ঐচ্ছিক)</label>`;
+      const noteInput = document.createElement("input");
+      noteInput.type = "text";
+      noteInput.className = "note-input";
+      noteInput.placeholder = "যেমন: মেশিন সমস্যা, জরুরি কাজ ইত্যাদি";
+      noteInput.value = entry.note || "";
+      noteInput.addEventListener("change", () => {
+        updateEntry(currentDate, dk, { note: noteInput.value });
+      });
+      noteRow.appendChild(noteInput);
+      card.appendChild(noteRow);
+
+      list.appendChild(card);
+    }
+  }
+
+  function computeStats(entries) {
+    let officeDays = 0, holidayDays = 0, leaveDays = 0, otDays = 0, totalOt = 0;
+    Object.values(entries).forEach((e) => {
+      if (e.status === "office") {
+        officeDays++;
+        const ot = Number(e.ot) || 0;
+        if (ot > 0) { otDays++; totalOt += ot; }
+      } else if (e.status === "company_holiday") {
+        holidayDays++;
+      } else if (e.status === "personal_leave") {
+        leaveDays++;
+      }
+    });
+    return { officeDays, holidayDays, leaveDays, otDays, totalOt };
+  }
+
+  function renderSummary() {
+    const entries = getMonthEntries(currentDate);
+    const s = computeStats(entries);
+    document.getElementById("statOffice").textContent = toBnDigits(s.officeDays);
+    document.getElementById("statHoliday").textContent = toBnDigits(s.holidayDays);
+    document.getElementById("statLeave").textContent = toBnDigits(s.leaveDays);
+    document.getElementById("statOtDays").textContent = toBnDigits(s.otDays);
+    document.getElementById("statOtHours").textContent = toBnDigits(s.totalOt.toFixed(1));
+  }
+
+  function renderAll() {
+    renderMonthLabel();
+    renderDayList();
+    renderSummary();
+    renderHome();
+    renderSalary();
+  }
+
+  document.getElementById("prevMonth").addEventListener("click", () => {
+    currentDate.setMonth(currentDate.getMonth() - 1);
+    renderAll();
+  });
+  document.getElementById("nextMonth").addEventListener("click", () => {
+    currentDate.setMonth(currentDate.getMonth() + 1);
+    renderAll();
+  });
+  document.getElementById("todayBtn").addEventListener("click", () => {
+    currentDate = new Date();
+    currentDate.setDate(1);
+    renderAll();
+  });
+
+  document.getElementById("markFridays").addEventListener("click", () => {
+    const all = loadAllData();
+    const key = monthKey(currentDate);
+    if (!all[key]) all[key] = {};
+    const total = daysInMonth(currentDate);
+    let count = 0;
+    for (let d = 1; d <= total; d++) {
+      const dt = new Date(currentDate.getFullYear(), currentDate.getMonth(), d);
+      if (dt.getDay() === 5) {
+        const dk = dateKey(dt);
+        if (!all[key][dk] || all[key][dk].status === "pending") {
+          all[key][dk] = { status: "company_holiday", ot: 0, note: all[key][dk] ? all[key][dk].note : "" };
+          count++;
+        }
+      }
+    }
+    saveAllData(all);
+    renderDayList();
+    renderSummary();
+    if (count === 0) alert("এই মাসের সব শুক্রবার আগে থেকেই এন্ট্রি দেওয়া আছে।");
+  });
+
+  function buildPrintHtml() {
+    const entries = getMonthEntries(currentDate);
+    const s = computeStats(entries);
+    const total = daysInMonth(currentDate);
+
+    let rows = "";
+    for (let d = 1; d <= total; d++) {
+      const dt = new Date(currentDate.getFullYear(), currentDate.getMonth(), d);
+      const dk = dateKey(dt);
+      const e = getEntry(entries, dk);
+      const statusInfo = STATUS[e.status] || STATUS.pending;
+      let rowClass = "";
+      if (e.status === "company_holiday") rowClass = "p-holiday-row";
+      if (e.status === "personal_leave") rowClass = "p-leave-row";
+      if (e.status === "pending") rowClass = "p-pending-row";
+      if (e.status === "office" && Number(e.ot) > 0) rowClass = "p-ot-row";
+
+      rows += `<tr class="${rowClass}">
+        <td>${toBnDigits(pad2(d))}/${toBnDigits(pad2(currentDate.getMonth() + 1))}</td>
+        <td>${DAY_NAMES_BN[dt.getDay()]}</td>
+        <td>${statusInfo.label}</td>
+        <td class="p-num-cell">${e.status === "office" ? toBnDigits((Number(e.ot) || 0).toFixed(1)) : "—"}</td>
+        <td>${e.note ? escapeHtml(e.note) : "—"}</td>
+      </tr>`;
+    }
+
+    return `
+      <div class="print-header">
+        <div>
+          <h1>টাইম লগ — মাসিক সামারি</h1>
+          <p class="p-sub">হাজিরা ও ওভারটাইম বিবরণী</p>
+        </div>
+        <div class="p-month">${MONTH_NAMES_BN[currentDate.getMonth()]} ${toBnDigits(currentDate.getFullYear())}</div>
+      </div>
+
+      <div class="print-stats">
+        <div><span class="p-num">${toBnDigits(s.officeDays)}</span><span class="p-lbl">অফিস হয়েছে</span></div>
+        <div><span class="p-num">${toBnDigits(s.holidayDays)}</span><span class="p-lbl">কোম্পানির ছুটি</span></div>
+        <div><span class="p-num">${toBnDigits(s.leaveDays)}</span><span class="p-lbl">ব্যক্তিগত ছুটি</span></div>
+        <div><span class="p-num">${toBnDigits(s.otDays)}</span><span class="p-lbl">ওভারটাইম হয়েছে</span></div>
+        <div><span class="p-num">${toBnDigits(s.totalOt.toFixed(1))}</span><span class="p-lbl">মোট ওভারটাইম (ঘণ্টা)</span></div>
+      </div>
+
+      <table class="print-table">
+        <thead>
+          <tr><th>তারিখ</th><th>বার</th><th>অবস্থা</th><th>ওভারটাইম (ঘণ্টা)</th><th>নোট</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+
+      ${buildPaySection()}
+      <div class="print-footer">তৈরি হয়েছে: ${toBnDigits(pad2(new Date().getDate()))}/${toBnDigits(pad2(new Date().getMonth() + 1))}/${toBnDigits(new Date().getFullYear())}</div>
+    `;
+  }
+
+  function buildPaySection() {
+    const c = calc(); if (!c.b) return "";
+    const adv = c.adv.map((x) => `<tr><td>${toBnDigits(x.date.slice(8))}/${toBnDigits(x.date.slice(5, 7))}</td><td class="p-num-cell">${tk(x.amt)}</td></tr>`).join("");
+    return '<h3 style="margin:22px 0 8px">বেতন হিসাব</h3><table class="print-table">' +
+      payRows(c).map((r) => `<tr><td>${r[0]}</td><td class="p-num-cell">${r[1]}</td></tr>`).join("") +
+      `<tr style="font-weight:700"><td>মোট পাওনা</td><td class="p-num-cell">${tk(c.net)}</td></tr></table>` +
+      (adv ? '<h3 style="margin:16px 0 8px">অগ্রিম/ধার</h3><table class="print-table">' + adv + "</table>" : "");
+  }
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  document.getElementById("downloadPdf").addEventListener("click", async () => {
+    const btn = document.getElementById("downloadPdf");
+    const originalText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="pdf-icon">⏳</span> তৈরি হচ্ছে...';
+
+    const printArea = document.getElementById("printArea");
+    printArea.innerHTML = buildPrintHtml();
+
+    try {
+      const canvas = await html2canvas(printArea, { scale: 2, backgroundColor: "#ffffff" });
+      const imgData = canvas.toDataURL("image/png");
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: "p", unit: "pt", format: "a4" });
+
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const margin = 24;
+      const usableWidth = pageWidth - margin * 2;
+      const imgHeight = (canvas.height * usableWidth) / canvas.width;
+
+      let heightLeft = imgHeight;
+      let position = margin;
+
+      pdf.addImage(imgData, "PNG", margin, position, usableWidth, imgHeight);
+      heightLeft -= (pageHeight - margin * 2);
+
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight + margin;
+        pdf.addPage();
+        pdf.addImage(imgData, "PNG", margin, position, usableWidth, imgHeight);
+        heightLeft -= (pageHeight - margin * 2);
+      }
+
+      const fname = `TimeLog-${monthKey(currentDate)}.pdf`;
+      pdf.save(fname);
+    } catch (err) {
+      console.error(err);
+      alert("PDF তৈরি করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = originalText;
+    }
+  });
+
+  /* ---- বেতন, অগ্রিম, সেটিংস, ট্যাব ---- */
+  const S_KEY = "factoryTimeLog_settings_v1", A_KEY = "factoryTimeLog_advances_v1";
+  const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const tk = (n) => "৳" + toBnDigits(Math.round(n).toLocaleString("en-US"));
+
+  function calc() {
+    const s = computeStats(getMonthEntries(currentDate)), c = ld(S_KEY, {});
+    const b = +c.basic || 0, a = +c.allow || 0, r = +c.rate || 0;
+    const ot = s.totalOt * r, ded = c.deduct ? s.leaveDays * b / 30 : 0;
+    const adv = ld(A_KEY, {})[monthKey(currentDate)] || [];
+    const ad = adv.reduce((t, x) => t + x.amt, 0);
+    return { s, b, a, r, ot, ded, adv, ad, net: b + a + ot - ded - ad };
+  }
+  function payRows(c) {
+    const rows = [["বেসিক বেতন", tk(c.b)], ["ভাতা", tk(c.a)],
+      [`ওভারটাইম (${toBnDigits(c.s.totalOt.toFixed(1))} ঘণ্টা × ${toBnDigits(c.r)})`, tk(c.ot)]];
+    if (c.ded) rows.push([`ছুটি কর্তন (${toBnDigits(c.s.leaveDays)} দিন)`, "− " + tk(c.ded)]);
+    rows.push(["অগ্রিম/ধার", "− " + tk(c.ad)]);
+    return rows;
+  }
+  function payTable(c) {
+    return '<table class="pay">' + payRows(c).map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("") +
+      `<tr class="tot"><td>মোট পাওনা</td><td>${tk(c.net)}</td></tr></table>`;
+  }
+  function renderHome() {
+    const n = new Date(), ok = n.getMonth() === currentDate.getMonth() && n.getFullYear() === currentDate.getFullYear();
+    const t = document.getElementById("todayCard"); t.innerHTML = "";
+    if (ok) renderDayList(t, n.getDate());
+    const c = calc(), el = document.getElementById("homePay");
+    el.innerHTML = c.b ? `<h3>এই মাসের আনুমানিক পাওনা</h3>${payTable(c)}` : '<h3>বেতন হিসাব</h3><p class="hint">সেটিংসে বেসিক বেতন ও ওভারটাইম রেট দিলে এখানে মোট পাওনা দেখাবে।</p>';
+  }
+  function renderSalary() {
+    const c = calc();
+    document.getElementById("salaryBox").innerHTML = c.b ? payTable(c) : '<p class="hint">আগে সেটিংসে বেসিক বেতন ও ওভারটাইম রেট দিন।</p>';
+    document.getElementById("advList").innerHTML = c.adv.map((x, i) =>
+      `<div class="adv"><span>${toBnDigits(x.date.slice(8))}/${toBnDigits(x.date.slice(5, 7))} · ${tk(x.amt)} ${x.note ? "· " + escapeHtml(x.note) : ""}</span><button data-i="${i}">✕</button></div>`).join("") || '<p class="hint">এই মাসে কোনো অগ্রিম নেই।</p>';
+  }
+  document.getElementById("aDate").value = dateKey(new Date());
+  document.getElementById("aAdd").addEventListener("click", () => {
+    const amt = parseFloat(document.getElementById("aAmt").value);
+    if (!(amt > 0)) return alert("টাকার পরিমাণ লিখুন।");
+    const d = document.getElementById("aDate").value || dateKey(new Date());
+    const all = ld(A_KEY, {}), k = d.slice(0, 7);
+    (all[k] = all[k] || []).push({ date: d, amt, note: document.getElementById("aNote").value });
+    sv(A_KEY, all);
+    document.getElementById("aAmt").value = ""; document.getElementById("aNote").value = "";
+    if (k !== monthKey(currentDate)) { currentDate = new Date(d.slice(0, 4), d.slice(5, 7) - 1, 1); }
+    renderAll();
+  });
+  document.getElementById("advList").addEventListener("click", (e) => {
+    const i = e.target.dataset.i; if (i === undefined) return;
+    const all = ld(A_KEY, {}), k = monthKey(currentDate);
+    all[k].splice(+i, 1); sv(A_KEY, all); renderAll();
+  });
+  const sf = { sBasic: "basic", sAllow: "allow", sRate: "rate" }, cfg = ld(S_KEY, {});
+  Object.keys(sf).forEach((id) => {
+    const el = document.getElementById(id); el.value = cfg[sf[id]] || "";
+    el.addEventListener("input", () => { const c = ld(S_KEY, {}); c[sf[id]] = el.value; sv(S_KEY, c); renderAll(); });
+  });
+  const dd = document.getElementById("sDeduct"); dd.checked = !!cfg.deduct;
+  dd.addEventListener("change", () => { const c = ld(S_KEY, {}); c.deduct = dd.checked; sv(S_KEY, c); renderAll(); });
+  document.getElementById("autoRate").addEventListener("click", () => {
+    const b = +document.getElementById("sBasic").value;
+    if (!b) return alert("আগে বেসিক বেতন লিখুন।");
+    const r = document.getElementById("sRate"); r.value = (b / 208 * 2).toFixed(2); r.dispatchEvent(new Event("input"));
+  });
+  function showTab(t) {
+    document.body.dataset.tab = t;
+    if (t === "home") { currentDate = new Date(); currentDate.setDate(1); renderAll(); }
+    document.querySelectorAll(".bnav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll(".bnav button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  let dp = null;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); dp = e; });
+  document.getElementById("installBtn").addEventListener("click", () => {
+    if (dp) { dp.prompt(); dp = null; }
+    else alert("Chrome-এর উপরে ডানের ⋮ মেনু চাপুন → \"Add to Home screen\" বা \"Install app\" বেছে নিন। (ইতিমধ্যে ইনস্টল থাকলে এটা দেখাবে না)");
+  });
+
+  /* ---------------- ব্যাকআপ / রিস্টোর ---------------- */
+  document.getElementById("backupBtn").addEventListener("click", () => {
+    const all = loadAllData();
+    if (Object.keys(all).length === 0) {
+      alert("এখনো কোনো এন্ট্রি দেওয়া হয়নি, ব্যাকআপ করার মতো ডেটা নেই।");
+      return;
+    }
+    const payload = {
+      app: "factory-time-log",
+      exportedAt: new Date().toISOString(),
+      data: all,
+      settings: ld(S_KEY, {}),
+      advances: ld(A_KEY, {})
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const stamp = `${new Date().getFullYear()}${pad2(new Date().getMonth() + 1)}${pad2(new Date().getDate())}`;
+    a.href = url;
+    a.download = `TimeLog-Backup-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("restoreBtn").addEventListener("click", () => {
+    document.getElementById("restoreFile").click();
+  });
+
+  document.getElementById("restoreFile").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        const incoming = parsed && parsed.data ? parsed.data : parsed;
+        if (!incoming || typeof incoming !== "object") {
+          throw new Error("ফাইলের ফরম্যাট ঠিক নেই");
+        }
+
+        const existing = loadAllData();
+        const hasExisting = Object.keys(existing).length > 0;
+        let merged = incoming;
+
+        if (hasExisting) {
+          const confirmMerge = confirm(
+            "আপনার ব্রাউজারে ইতিমধ্যে কিছু ডেটা আছে। ব্যাকআপ ফাইলের সাথে মিলিয়ে নিতে চান? (Cancel করলে বর্তমান ডেটা পুরোপুরি মুছে ব্যাকআপ ফাইল দিয়ে বদলে যাবে)"
+          );
+          if (confirmMerge) {
+            merged = Object.assign({}, existing);
+            Object.keys(incoming).forEach((monthKeyStr) => {
+              merged[monthKeyStr] = Object.assign({}, merged[monthKeyStr] || {}, incoming[monthKeyStr]);
+            });
+          }
+        }
+
+        saveAllData(merged);
+        if (parsed.settings) sv(S_KEY, parsed.settings);
+        if (parsed.advances) sv(A_KEY, parsed.advances);
+        renderAll();
+        alert("ব্যাকআপ থেকে ডেটা ফিরিয়ে আনা হয়েছে।");
+      } catch (err) {
+        console.error(err);
+        alert("এই ফাইল থেকে ডেটা ফেরত আনা যায়নি। ঠিক ব্যাকআপ ফাইল কিনা দেখুন।");
+      } finally {
+        e.target.value = "";
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  showTab("home");
+})();
+</script>
+</body>
+</html>
